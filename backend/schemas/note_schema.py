@@ -13,3 +13,7 @@ class NoteResponse(NoteBase):
 
     class Config:
         from_attributes = True
+
+# Model for updating a note, currently the same as NoteBase but can be extended in the future if needed
+class NoteUpdate(NoteBase):
+    pass

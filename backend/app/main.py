@@ -1,11 +1,22 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 import uvicorn
 from core.database import engine, Base
 from core.config import settings
 from routes.note_routes import router as note_router
+from time import time
+from fastapi.middleware.cors import CORSMiddleware
 
 # Initialize the FastAPI application
 app = FastAPI(debug=settings.DEBUG, title=settings.APP_NAME)
+
+# Add CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.ALLOWED_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Create database tables
 Base.metadata.create_all(bind=engine)
@@ -13,5 +24,18 @@ Base.metadata.create_all(bind=engine)
 # Include Routes
 app.include_router(note_router)
 
+# Request Middleware for logging incoming requests
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    # Log the incoming request method and URL
+    start_time = time()
+    print(f"Incoming request: {request.method} {request.url}")
+    response = await call_next(request)
+    # Log the time taken to process the request
+    process_time = time() - start_time
+    print(f"Request processed in {process_time:.4f} seconds")
+    return response
+
+# Run the application using Uvicorn when this script is executed directly
 if __name__ == "__main__":
-    uvicorn.run(app,host='0.0.0.0',port=8000, reload=True)
+    uvicorn.run(app,host='0.0.0.0',port=8000)
