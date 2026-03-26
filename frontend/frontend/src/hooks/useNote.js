@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { createNote, deleteNote, getNotes, updateNote } from '../services/note_crud_opts';
-
+import timeout from '../utils/timeout';
 
 export const useNote = () => {
     // This hook can be expanded to include state management, error handling, etc.
@@ -11,8 +11,13 @@ export const useNote = () => {
     // Fetch notes from the backend API
     const fetchNotes = async () => {
         setLoading(true);
+        setError(null);
         try {
-            const data = await getNotes();
+            const data = await timeout(
+                getNotes(),
+                15000,
+                "Error: Server Down!!. Please try again in few mins."
+            );
             setNotes(data);
         } catch (err) {
             setError(err);

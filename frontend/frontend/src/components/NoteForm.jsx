@@ -1,6 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
-export const NoteForm = ({ onSubmit, onUpdate, editingNote }) => {
+export const NoteForm = ({ onSubmit, onUpdate, editingNote, isLoading }) => {
     const [title, setTitle] = useState('');
     const [content, setContent] = useState('');
 
@@ -38,7 +38,9 @@ export const NoteForm = ({ onSubmit, onUpdate, editingNote }) => {
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
             />
-            <button type="submit">{editingNote ? 'Update' : 'Add'}</button>
+            <button type="submit" disabled={isLoading}>
+                {editingNote ? 'Update' : 'Add'}
+            </button>
         </form>
     );
 };
