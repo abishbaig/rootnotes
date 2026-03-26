@@ -11,9 +11,9 @@ export const NoteList = ({ notes, onDelete, onEdit, isLoading }) => {
             {isLoading ? (
                 <Loader />
             ) : notes.length === 0 ? (
-                <p>No notes to display.</p>
+                <p className="text-center text-gray-500">No notes to display.</p>
             ) : (
-                <div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {notes.map(note => (
                         <NoteCard key={note.id} note={note} onDelete={onDelete} onEdit={onEdit} />
                     ))}
