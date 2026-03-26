@@ -5,6 +5,11 @@ from core.config import settings
 from routes.note_routes import router as note_router
 from time import time
 from fastapi.middleware.cors import CORSMiddleware
+import logging
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
 
 # Initialize the FastAPI application
 app = FastAPI(debug=settings.DEBUG, title=settings.APP_NAME)
@@ -29,11 +34,11 @@ app.include_router(note_router)
 async def log_requests(request: Request, call_next):
     # Log the incoming request method and URL
     start_time = time()
-    print(f"Incoming request: {request.method} {request.url}")
+    logger.info(f"Incoming request: {request.method} {request.url}")
     response = await call_next(request)
     # Log the time taken to process the request
     process_time = time() - start_time
-    print(f"Request processed in {process_time:.4f} seconds")
+    logger.info(f"Request processed in {process_time:.4f} seconds")
     return response
 
 # Run the application using Uvicorn when this script is executed directly
