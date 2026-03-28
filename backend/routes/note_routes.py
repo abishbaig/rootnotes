@@ -11,12 +11,12 @@ logger = logging.getLogger(__name__)
 
 
 # Define the API router for note-related endpoints with a prefix and tags for documentation purposes
-router = APIRouter(prefix="/api/v1", tags=["Notes"])
+router = APIRouter(prefix="/notes", tags=["Notes"])
 
 
 # Define the API endpoint for creating a new note. It accepts a NoteBase object in the request body, uses the get_db dependency to obtain a database session, and returns a NoteResponse object representing the created note.
 @router.post(
-    "/notes",
+    "/",
     response_model=NoteResponse,
     summary="Create a new note",
     description="Create a new note with a title and content",
@@ -35,7 +35,7 @@ def create_note_api(note: NoteBase, db: Session = Depends(get_db)):
 
 # Define the API endpoint for retrieving all notes. It uses the get_db dependency to obtain a database session and returns a list of NoteResponse objects representing all the notes in the database.
 @router.get(
-    "/notes",
+    "/",
     response_model=list[NoteResponse],
     summary="Get all notes",
     description="Retrieve a list of all notes in the database",
@@ -54,7 +54,7 @@ def get_notes_api(db: Session = Depends(get_db)):
 
 # Define the API endpoint for updating an existing note. It accepts a note ID as a path parameter, a NoteUpdate object in the request body, uses the get_db dependency to obtain a database session, and returns a NoteResponse object representing the updated note.
 @router.put(
-    "/notes/{note_id}",
+    "/{note_id}",
     response_model=Optional[NoteResponse],
     summary="Update a note",
     description="Update an existing note by its ID",
@@ -78,7 +78,7 @@ def update_note_api(note_id: int, note_data: NoteUpdate, db: Session = Depends(g
 
 # Define the API endpoint for deleting a note. It accepts a note ID as a path parameter, uses the get_db dependency to obtain a database session, and returns a success message if the note was deleted successfully or an error message if the note was not found or if an error occurred during deletion.
 @router.delete(
-    "/notes/{note_id}",
+    "/{note_id}",
     summary="Delete a note",
     description="Delete an existing note by its ID",
 )

@@ -1,4 +1,6 @@
-from pydantic_settings import BaseSettings
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from dotenv import load_dotenv
 import os
 # Load environment variables from .env file
@@ -15,10 +17,12 @@ class Settings(BaseSettings):
     ALLOWED_ORIGINS: list[str] = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
 
     # Configure Pydantic to load environment variables from the .env file with UTF-8 encoding
-    model_config = {
-        "env_file": ".env",
-        "env_file_encoding": "utf-8",
-    }
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+    )
 
-# Create an instance of the Settings class to access the application configuration throughout the codebase
-settings = Settings()
+@lru_cache()
+def getAppConfig() -> Settings:
+    """Get the application configuration."""
+    return Settings()
