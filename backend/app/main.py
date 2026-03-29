@@ -3,6 +3,7 @@ import uvicorn
 from core.database import engine, Base
 from core.config import getAppConfig
 from routes.note_routes import router as note_router
+from routes.auth_routes import router as auth_router
 from time import time
 from fastapi.middleware.cors import CORSMiddleware
 import logging
@@ -29,6 +30,7 @@ app.add_middleware(
 
 # Include Routes
 app.include_router(note_router,prefix="/api/v1")
+app.include_router(auth_router,prefix="/api/v1")
 
 # Custom exception handler for validation errors
 @app.exception_handler(RequestValidationError)

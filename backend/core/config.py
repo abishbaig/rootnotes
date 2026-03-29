@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     DEBUG: bool = os.getenv("DEBUG", "True") == "True"
     DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./notes.db")
     ALLOWED_ORIGINS: list[str] = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
+    SECRET_KEY: str
+    ALGORITHM: str
+    ACCESS_TOKEN_EXPIRE_MINUTES: int
 
     # Configure Pydantic to load environment variables from the .env file with UTF-8 encoding
     model_config = SettingsConfigDict(
