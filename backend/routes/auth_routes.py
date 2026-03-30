@@ -48,13 +48,13 @@ def register_user_api(user: UserRegister, db: Annotated[Session, Depends(get_db)
     description="Authenticate a user and return an access token",
 )
 def login_user_api(
-    form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
+    data: dict,
     db: Annotated[Session, Depends(get_db)],
 ):
     # This endpoint will handle user login and return an access token upon successful authentication. The implementation of the login logic is not provided in this snippet, but it would typically involve verifying the user's credentials and generating a JWT token if the credentials are valid.
     try:
-        logger.info(f"Logging in user: {form_data.username}")
-        return login_user(db, email=form_data.username, password=form_data.password)
+        logger.info(f"Logging in user: {data.get('email')}")
+        return login_user(db, email=data.get('email'), password=data.get('password'))
     except Exception as e:
         logger.error(f"Error occurred while logging in user: {e}")
         raise HTTPException(

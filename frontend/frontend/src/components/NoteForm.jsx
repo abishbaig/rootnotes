@@ -37,6 +37,8 @@ export const NoteForm = ({ onSubmit, onUpdate, editingNote, isLoading, setEditin
                 placeholder="Content"
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
+                rows={3}
+                style={{ resize: "None" }}
             />
             <div className="mb-4 text-center">
                 <button type="submit" disabled={isLoading || (!title.trim() || !content.trim())} className={(editingNote ? "bg-green-500 text-white px-4 py-2 rounded" : "bg-blue-500 text-white px-4 py-2 rounded") + (isLoading || (!title.trim() || !content.trim()) ? " opacity-70" : "")}>

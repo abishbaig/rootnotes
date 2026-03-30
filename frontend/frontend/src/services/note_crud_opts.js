@@ -43,4 +43,5 @@ const deleteNote = async (id) => {
     }
 };
 
+
 export { getNotes, createNote, updateNote, deleteNote };

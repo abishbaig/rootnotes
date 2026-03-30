@@ -36,4 +36,5 @@ def login_user(db: Session, email: str, password: str):
     payload = {"id": user.id, "email": user.email, "name": user.name}
 
     token = create_access_token(payload)
-    return {"access_token": token, "token_type": "bearer"}
+    
+    return {"access_token": token, "token_type": "bearer", "user": UserResponse.model_validate(user)}

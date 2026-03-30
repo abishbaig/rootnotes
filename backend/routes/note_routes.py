@@ -17,6 +17,7 @@ router = APIRouter(
 
 
 # Define the API endpoint for creating a new note. It accepts a NoteBase object in the request body, uses the get_db dependency to obtain a database session, and returns a NoteResponse object representing the created note.
+@router.post("", include_in_schema=False)
 @router.post(
     "/",
     response_model=NoteResponse,
@@ -40,6 +41,7 @@ def create_note_api(
 
 
 # Define the API endpoint for retrieving all notes. It uses the get_db dependency to obtain a database session and returns a list of NoteResponse objects representing all the notes in the database.
+@router.get("", include_in_schema=False)
 @router.get(
     "/",
     response_model=list[NoteResponse],
