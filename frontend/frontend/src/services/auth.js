@@ -24,13 +24,10 @@ const loginUser = async (credentials) => {
 };
 
 const getCurrentUser = async () => {
-    const token = localStorage.getItem("token");
-    if (!token) return null;
     try {
         // Make a request to the backend to get the current user info using the token
         const response = await api.get("/auth/me");
-        const payload = response.data;
-        return payload;
+        return response.data;
     } catch (error) {
         console.error("Error parsing token:", error);
         return null;

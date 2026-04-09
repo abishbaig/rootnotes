@@ -5,11 +5,7 @@ import { loginUser, registerUser, getCurrentUser } from '../services/auth';
 const AuthContext = createContext();
 
 export const AuthProvider = ({children})=>{
-    const[user, setUser] = useState(() => {
-        // Load user from localStorage on initial mount
-        const savedUser = localStorage.getItem("user");
-        return savedUser ? JSON.parse(savedUser) : null;
-    });
+    const[user, setUser] = useState(null);
     const[error, setError] = useState(null);
     const navigate = useNavigate();
 
@@ -29,9 +25,8 @@ export const AuthProvider = ({children})=>{
         setError(null);
         try {
             const data = await loginUser(credentials);
-            setUser(data.user);
             localStorage.setItem("token", data.access_token);
-            localStorage.setItem("user", JSON.stringify(data.user));
+            await fetchCurrentUser(); // Fetch and set the current user after login
             navigate("/");
         } catch (err) {
             setError(err);
@@ -41,39 +36,31 @@ export const AuthProvider = ({children})=>{
     // Logout Function for handling user logout
     const logout = () => {
         localStorage.removeItem("token");
-        localStorage.removeItem("user"); 
         setUser(null);
         navigate("/login");
     };
 
+
+
+
     useEffect(() => {
         // Check for token and user in localStorage on component mount
         const token = localStorage.getItem("token");
-        const savedUser = localStorage.getItem("user");
-
-        const fetchCurrentUser = async () => {
-            try {
-                const currentUser = await getCurrentUser();
-                if (currentUser) {
-                    console.log("Current User:", currentUser);
-                    // setUser(currentUser);
-                } else {
-                    console.log("Current User:", currentUser);
-                    // setUser(null);
-                }
-            } catch (err) {
-                console.error("Error fetching current user:", err);
-                // setUser(null);
-            }
-        };
-        fetchCurrentUser();
-
-        if (token && savedUser) {
-            setUser(JSON.parse(savedUser));
-        } else {
-            setUser(null);
+        
+        if(token){
+            fetchCurrentUser();
         }
+
     }, []);
+
+    const fetchCurrentUser = async () => {
+         try {
+            const currentUser = await getCurrentUser();
+            setUser(currentUser);
+        } catch (err) {
+            logout(); // If token is invalid, log out the user
+        }
+    };
 
     return(
         <AuthContext.Provider value={{user, register, login, logout, error}}>

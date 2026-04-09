@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
-from app.dependency import get_db
+from app.dependency import get_db, get_current_user
 from schemas.user_schema import UserRegister, UserLogin, UserResponse
-from services.auth_services import create_user, get_current_user, login_user
+from services.auth_services import create_user, login_user
 import logging
 from typing import Annotated
 from pydantic import BaseModel
@@ -41,7 +41,8 @@ def register_user_api(user: UserRegister, db: Annotated[Session, Depends(get_db)
             status_code=500, detail="An error occurred while registering the user."
         )
 
-# This endpoint will handle user login and return an access token upon successful authentication. 
+
+# This endpoint will handle user login and return an access token upon successful authentication.
 @router.post(
     "/login",
     summary="User login",
@@ -51,35 +52,32 @@ def login_user_api(
     data: dict,
     db: Annotated[Session, Depends(get_db)],
 ):
-    # This endpoint will handle user login and return an access token upon successful authentication. 
+    # This endpoint will handle user login and return an access token upon successful authentication.
     try:
         logger.info(f"Logging in user: {data.get('email')}")
-        return login_user(db, email=data.get('email'), password=data.get('password'))
+        return login_user(db, email=data.get("email"), password=data.get("password"))
     except Exception as e:
         logger.error(f"Error occurred while logging in user: {e}")
         raise HTTPException(
             status_code=500, detail="An error occurred while logging in the user."
         )
 
+
 # This endpoint will retrieve the currently authenticated user's information based on the provided access token. The implementation of the logic is to decode the token and fetch the user's information from the database would typically involve decoding the JWT token to extract the user's ID and then querying the database for the user's details.
-@router.get("/me", summary="Get current user", description="Get the currently authenticated user's information")
-def get_current_user_api(data: dict, db: Annotated[Session, Depends(get_db)]):
+@router.get(
+    "/me",
+    summary="Get current user",
+    description="Get the currently authenticated user's information",
+)
+def get_current_user_api(
+    currentUser: Annotated[UserResponse, Depends(get_current_user)],
+):
     try:
         logger.info("Retrieving current user information")
-        
-        headers = data.get("headers", {}).get("Authorization", "")
-        if headers.startswith("Bearer "):
-            token = headers[7:]  # Remove "Bearer " prefix
-        else:
-            token = data.get("token")
-        
-        if not token:
-            raise HTTPException(status_code=400, detail="Token is required")
-        return get_current_user(db, token)
-    except HTTPException as e:
-        raise e
+        return currentUser
     except Exception as e:
         logger.error(f"Error occurred while retrieving current user: {e}")
         raise HTTPException(
-            status_code=500, detail="An error occurred while retrieving the current user."
+            status_code=500,
+            detail="An error occurred while retrieving the current user.",
         )
