@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import { useAuth } from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
+import { useAuthContext } from "../contexts/AuthContext";
 
 export const Login = () => {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const { login, error } = useAuth();
     const [errorMessage, setErrorMessage] = useState(null);
     const navigate = useNavigate();
+    const {login, error} = useAuthContext();
 
     const handleSubmit = async (e) => {
         e.preventDefault();

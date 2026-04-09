@@ -3,12 +3,12 @@ import { NoteForm } from "../components/NoteForm";
 import { NoteList } from "../components/NoteList";
 import { use, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../hooks/useAuth";
+import { useAuthContext } from "../contexts/AuthContext";
 
 export const Home = () => {
 
   const { notes, addNote, removeNote, editNote, loading, error } = useNote();
-  const { user } = useAuth();
+  const { user, logout } = useAuthContext();
   const [editingNote, setEditingNote] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
   const [search, setSearch] = useState("");
@@ -39,9 +39,7 @@ export const Home = () => {
   }
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/login");
+    logout();
   }
 
   useEffect(() => {
@@ -55,9 +53,8 @@ export const Home = () => {
   useEffect(() => {
     if (error) {
       if (error.response?.status === 401) {
-        localStorage.removeItem("token");
         setErrorMessage("Session expired. Please log in again.");
-        navigate("/login");
+        logout();
       }
       setErrorMessage(error.message || "Error fetching notes");
     } else {
@@ -74,7 +71,7 @@ export const Home = () => {
         : (
           <div>
             <div className="mb-6 flex justify-between items-center mr-1 ml-1">
-              <span className="text-2xl bg-blue-500 text-white p-2 rounded">Hi, <strong className="text-black">{user?.name}!</strong></span>
+              <span className="text-2xl bg-blue-500 text-white p-2 rounded">Hi, <strong className="text-black">{user?.name?.toLowerCase().replace(/\b\w/g, l => l.toUpperCase())}!</strong></span>
               <button onClick={handleLogout} className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition">Logout</button>
             </div>
             

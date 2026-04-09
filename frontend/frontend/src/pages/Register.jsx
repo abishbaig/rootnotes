@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import { useAuth } from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
+import { useAuthContext } from "../contexts/AuthContext";
 
 export const Register = () => {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirm_password, setConfirmPassword] = useState("");
     const [name, setName] = useState("");
-    const { register, error } = useAuth();
+    const { register, error } = useAuthContext();
     const [errorMessage, setErrorMessage] = useState(null);
     const navigate = useNavigate();
 

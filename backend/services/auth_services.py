@@ -3,6 +3,8 @@ from models.auth_model import User
 from schemas.user_schema import UserResponse, UserRegister
 from fastapi.responses import JSONResponse
 from core.security import hash_password, verify_password, create_access_token
+from core.security import decode_access_token
+from fastapi import HTTPException
 
 def create_user(db: Session, user: UserRegister) -> UserResponse:
     # Check if a user with the same email already exists in the database
@@ -38,3 +40,21 @@ def login_user(db: Session, email: str, password: str):
     token = create_access_token(payload)
     
     return {"access_token": token, "token_type": "bearer", "user": UserResponse.model_validate(user)}
+
+def get_current_user(db: Session, token: str):
+    try:
+        # Decode the access token to get the user's information
+        payload = decode_access_token(token)
+        user_id = payload.get("id")
+        
+        # Query the database for the user with the extracted user ID
+        user = db.query(User).filter(User.id == user_id).first()
+        
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        return UserResponse.model_validate(user)
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="An error occurred while retrieving the current user.")
