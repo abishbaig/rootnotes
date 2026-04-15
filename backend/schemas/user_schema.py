@@ -30,3 +30,6 @@ class UserResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str = Field(..., min_length=1)  # Ensure refresh token is provided and not empty

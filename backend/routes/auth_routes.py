@@ -2,8 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from app.dependency import get_db, get_current_user
-from schemas.user_schema import UserRegister, UserLogin, UserResponse
-from services.auth_services import create_user, login_user
+from models.auth_model import User
+from schemas.user_schema import RefreshTokenRequest, UserRegister, UserLogin, UserResponse
+from services.auth_services import create_user, login_user, logout_user, refresh_access_token
 import logging
 from typing import Annotated
 from pydantic import BaseModel
@@ -46,7 +47,7 @@ def register_user_api(user: UserRegister, db: Annotated[Session, Depends(get_db)
 @router.post(
     "/login",
     summary="User login",
-    description="Authenticate a user and return an access token",
+    description="Authenticate a user and return an access token and refresh token upon successful login",
 )
 def login_user_api(
     data: dict,
@@ -60,6 +61,47 @@ def login_user_api(
         logger.error(f"Error occurred while logging in user: {e}")
         raise HTTPException(
             status_code=500, detail="An error occurred while logging in the user."
+        )
+
+# This endpoint will handle user logout by invalidating the user's refresh token in the database. It requires the user to be authenticated and uses the get_current_user dependency to retrieve the current user's information. The implementation of the logic is to set the user's refresh token to None in the database, effectively logging them out.
+@router.post(
+    "/logout",
+    summary="User logout",
+    description="Logout the currently authenticated user by invalidating their refresh token",
+)
+def logout_user_api(
+    current_user: Annotated[UserResponse, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+):
+    try:
+        logger.info(f"Logging out user: {current_user.email}")
+        return logout_user(db, user_id=current_user.id)
+    except Exception as e:
+        logger.error(f"Error occurred while logging out user: {e}")
+        raise HTTPException(
+            status_code=500, detail="An error occurred while logging out the user."
+        )
+
+# This endpoint will handle refreshing the access token using a valid refresh token. It requires the user to be authenticated and uses the get_current_user dependency to retrieve the current user's information. The implementation of the logic is to verify the refresh token and generate a new access token if the refresh token is valid.   
+@router.post(
+    "/refresh",
+    summary="Refresh access token",
+    description="Refresh the access token using a valid refresh token",
+)
+def refresh_access_token_api(
+    data: RefreshTokenRequest,
+    db: Annotated[Session, Depends(get_db)],
+):
+    try:
+        logger.info("Refreshing access token")
+        refreshed_token = refresh_access_token(db, refresh_token=data.refresh_token)
+        return refreshed_token
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        logger.error(f"Error occurred while refreshing access token: {e}")
+        raise HTTPException(
+            status_code=500, detail="An error occurred while refreshing the access token."
         )
 
 

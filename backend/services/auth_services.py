@@ -2,9 +2,13 @@ from sqlalchemy.orm import Session
 from models.auth_model import User
 from schemas.user_schema import UserResponse, UserRegister
 from fastapi.responses import JSONResponse
-from core.security import hash_password, verify_password, create_access_token
+from core.security import create_refresh_token, hash_password, verify_password, create_access_token
 from core.security import decode_access_token
 from fastapi import HTTPException
+from core.config import getAppConfig
+
+app_config = getAppConfig()
+
 
 def create_user(db: Session, user: UserRegister) -> UserResponse:
     # Check if a user with the same email already exists in the database
@@ -37,6 +41,44 @@ def login_user(db: Session, email: str, password: str):
     
     payload = {"id": user.id, "email": user.email, "name": user.name}
 
-    token = create_access_token(payload)
-    
-    return {"access_token": token, "token_type": "bearer", "user": UserResponse.model_validate(user)}
+    access_token = create_access_token(payload, app_config.ACCESS_TOKEN_EXPIRE_MINUTES)
+    refresh_token = create_refresh_token(payload, app_config.REFRESH_TOKEN_EXPIRE_DAYS)
+
+    # Update the user's refresh token in the database
+    user.refresh_token = refresh_token
+    db.commit()
+    db.refresh(user)
+
+    return {"access_token": access_token, "refresh_token": refresh_token, "token_type": "bearer", "user": UserResponse.model_validate(user)}
+
+# This function handles refreshing the access token using a valid refresh token. It takes the user's ID as input, queries the database for the user, and if found, verifies the refresh token. If the refresh token is valid, it generates a new access token and returns it. If the refresh token is invalid or if the user is not found, it raises an HTTPException with a 401 status code.
+def refresh_access_token(db: Session, refresh_token: str):
+    try:
+        payload = decode_access_token(refresh_token)
+    except HTTPException:
+        raise HTTPException(status_code=401, detail="Invalid refresh token.")
+
+    user_id = payload.get("id")
+    if user_id is None:
+        raise HTTPException(status_code=401, detail="Invalid refresh token payload.")
+
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user or not user.refresh_token:
+        raise HTTPException(status_code=401, detail="User not found or no refresh token exists in the database.")
+    if user.refresh_token != refresh_token:
+        raise HTTPException(status_code=401, detail="Refresh token does not match the one stored in the database.")
+
+    new_payload = {"id": user.id, "email": user.email, "name": user.name}
+    new_access_token = create_access_token(new_payload, app_config.ACCESS_TOKEN_EXPIRE_MINUTES)
+    return {"access_token": new_access_token, "token_type": "bearer"}
+
+# This function handles user logout by invalidating the user's refresh token in the database. It takes the user's ID as input, queries the database for the user, and if found, sets the refresh token to None to effectively log the user out. If the user is not found, it raises an HTTPException with a 404 status code.
+def logout_user(db: Session, user_id: int):
+    user = db.query(User).filter(User.id == user_id).first()
+    if user:
+        user.refresh_token = None  # Invalidate the refresh token
+        db.commit()
+        db.refresh(user)
+        return {"message": "User logged out successfully", "status": True}
+    else:
+        raise HTTPException(status_code=404, detail="User not found")

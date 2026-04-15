@@ -18,5 +18,7 @@ class User(Base):
     password: Mapped[str] = mapped_column(String, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now(timezone.utc), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now(timezone.utc), onupdate=datetime.now(timezone.utc), nullable=False)
+    
+    refresh_token: Mapped[str] = mapped_column(String, nullable=True)
 
     notes: Mapped[list["Note"]] = relationship("Note", back_populates="user")

@@ -1,6 +1,6 @@
 import { useContext, useState, createContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { loginUser, registerUser, getCurrentUser } from '../services/auth';
+import { loginUser, registerUser, getCurrentUser, logoutUser } from '../services/auth';
 
 const AuthContext = createContext();
 
@@ -25,7 +25,8 @@ export const AuthProvider = ({children})=>{
         setError(null);
         try {
             const data = await loginUser(credentials);
-            localStorage.setItem("token", data.access_token);
+            localStorage.setItem("access_token", data.access_token);
+            localStorage.setItem("refresh_token", data.refresh_token);
             await fetchCurrentUser(); // Fetch and set the current user after login
             navigate("/");
         } catch (err) {
@@ -34,8 +35,21 @@ export const AuthProvider = ({children})=>{
     };
 
     // Logout Function for handling user logout
-    const logout = () => {
-        localStorage.removeItem("token");
+    const logout = async () => {
+        setError(null);
+
+        try {
+            // Call the logout API to invalidate the token on the server side
+            const res = await logoutUser();
+            if(res.status == True){
+                console.log("Logged out successfully on the server");
+            }
+        } catch (err) {
+            console.error("Error during logout:", err);
+        }
+
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("refresh_token");
         setUser(null);
         navigate("/login");
     };
@@ -45,7 +59,7 @@ export const AuthProvider = ({children})=>{
 
     useEffect(() => {
         // Check for token and user in localStorage on component mount
-        const token = localStorage.getItem("token");
+        const token = localStorage.getItem("access_token");
         
         if(token){
             fetchCurrentUser();

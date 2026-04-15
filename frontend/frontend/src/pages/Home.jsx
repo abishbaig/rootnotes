@@ -1,7 +1,7 @@
 import { useNote } from "../hooks/useNote";
 import { NoteForm } from "../components/NoteForm";
 import { NoteList } from "../components/NoteList";
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthContext } from "../contexts/AuthContext";
 
@@ -33,8 +33,6 @@ export const Home = () => {
 
   const handleDelete = (id) => {
     setShowDeleteConfirm(true);
-    // if(!window.confirm("Are you sure you want to delete this note?")) return;
-    // removeNote(id);
     setIdToDelete(id);
   }
 
@@ -43,7 +41,7 @@ export const Home = () => {
   }
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("access_token");
     if (!token) {
       navigate("/login");
     }
@@ -51,11 +49,7 @@ export const Home = () => {
 
 
   useEffect(() => {
-    if (error) {
-      if (error.response?.status === 401) {
-        setErrorMessage("Session expired. Please log in again.");
-        logout();
-      }
+    if (error && error.message !== "Request failed with status code 401") {
       setErrorMessage(error.message || "Error fetching notes");
     } else {
       setErrorMessage(null);
@@ -67,7 +61,7 @@ export const Home = () => {
     <div className="min-h-screen bg-gradient-to-r from-yellow-300 via-orange-200 to-gray-300 p-6">
       <h1 className="text-3xl font-bold mb-6 text-center p-4">RootNotes</h1>
       {errorMessage
-        ? (<p className="text-3xl text-red-600 bg-blue-400">{errorMessage}</p>)
+        ? (<p className="text-3xl text-red-600 bg-blue-400 border-2">{errorMessage}</p>)
         : (
           <div>
             <div className="mb-6 flex justify-between items-center mr-1 ml-1">
