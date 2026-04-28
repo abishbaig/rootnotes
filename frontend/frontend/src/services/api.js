@@ -6,14 +6,16 @@ const api = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
+  withCredentials: true, // Include cookies in requests
 });
 
-// Add a request interceptor to include the access token in the Authorization header
+// Create a separate Axios instance for token refresh to avoid interceptors
 const refreshClient = axios.create({
     baseURL: import.meta.env.VITE_API_BASE_URL,
     headers: {
         "Content-Type": "application/json",
     },
+    withCredentials: true, // Include cookies in requests
 });
 
 

@@ -23,7 +23,7 @@ app = FastAPI(debug=appConfig.DEBUG, title=appConfig.APP_NAME)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=appConfig.ALLOWED_ORIGINS,
-    allow_credentials=True,
+    allow_credentials=True, # Allow cookies to be included in cross-origin requests (necessary for refresh token handling)
     allow_methods=["*"],
     allow_headers=["*"],
 )

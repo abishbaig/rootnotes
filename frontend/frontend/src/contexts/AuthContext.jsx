@@ -23,10 +23,10 @@ export const AuthProvider = ({children})=>{
     // Login Function for handling user login
     const login = async (credentials) => {
         setError(null);
+        
         try {
             const data = await loginUser(credentials);
             localStorage.setItem("access_token", data.access_token);
-            localStorage.setItem("refresh_token", data.refresh_token);
             await fetchCurrentUser(); // Fetch and set the current user after login
             navigate("/");
         } catch (err) {
@@ -41,15 +41,11 @@ export const AuthProvider = ({children})=>{
         try {
             // Call the logout API to invalidate the token on the server side
             const res = await logoutUser();
-            if(res.status == True){
-                console.log("Logged out successfully on the server");
-            }
         } catch (err) {
-            console.error("Error during logout:", err);
+            setError(err);
         }
 
         localStorage.removeItem("access_token");
-        localStorage.removeItem("refresh_token");
         setUser(null);
         navigate("/login");
     };

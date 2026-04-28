@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from app.dependency import get_db, get_current_user
@@ -52,11 +52,12 @@ def register_user_api(user: UserRegister, db: Annotated[Session, Depends(get_db)
 def login_user_api(
     data: dict,
     db: Annotated[Session, Depends(get_db)],
+    response: Response,
 ):
     # This endpoint will handle user login and return an access token upon successful authentication.
     try:
         logger.info(f"Logging in user: {data.get('email')}")
-        return login_user(db, email=data.get("email"), password=data.get("password"))
+        return login_user(db, email=data.get("email"), password=data.get("password"), response=response)
     except Exception as e:
         logger.error(f"Error occurred while logging in user: {e}")
         raise HTTPException(
@@ -70,12 +71,16 @@ def login_user_api(
     description="Logout the currently authenticated user by invalidating their refresh token",
 )
 def logout_user_api(
+    response: Response,
     current_user: Annotated[UserResponse, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)],
 ):
     try:
         logger.info(f"Logging out user: {current_user.email}")
-        return logout_user(db, user_id=current_user.id)
+        result = logout_user(db, user_id=current_user.id)
+        # Delete the refresh token cookie from the client's browser
+        response.delete_cookie(key="refresh_token")
+        return result
     except Exception as e:
         logger.error(f"Error occurred while logging out user: {e}")
         raise HTTPException(
@@ -89,12 +94,18 @@ def logout_user_api(
     description="Refresh the access token using a valid refresh token",
 )
 def refresh_access_token_api(
-    data: RefreshTokenRequest,
+    request: Request,
     db: Annotated[Session, Depends(get_db)],
+    response: Response,
 ):
     try:
         logger.info("Refreshing access token")
-        refreshed_token = refresh_access_token(db, refresh_token=data.refresh_token)
+        # Extract the refresh token from the request cookies
+        refresh_token = request.cookies.get("refresh_token")
+        if not refresh_token:
+            raise HTTPException(status_code=401, detail="Refresh token is missing.")
+        
+        refreshed_token = refresh_access_token(db, refresh_token=refresh_token, response=response)
         return refreshed_token
     except HTTPException as e:
         raise e

@@ -38,14 +38,8 @@ const logoutUser = async () => {
 
 // Function to refresh the access token using the refresh token
 const refreshAccessToken = async () => {
-    const refreshToken = localStorage.getItem("refresh_token");
-    
-    if (!refreshToken) {
-        throw new Error("No refresh token available");
-    }
-
     try {
-        const response = await refreshClient.post("/auth/refresh", { refresh_token: refreshToken });
+        const response = await refreshClient.post("/auth/refresh");
         return response.data;
     } catch (error) {
         console.error("Error refreshing token:", error);
@@ -102,21 +96,18 @@ api.interceptors.response.use(
       try {
         const data = await refreshAccessToken();
 
-    localStorage.setItem("access_token", data.access_token);
-    if (data.refresh_token) {
-        localStorage.setItem("refresh_token", data.refresh_token);
-    }
+        localStorage.setItem("access_token", data.access_token);
+        
         // Update the original request with the new access token and retry it
-    originalRequest.headers = originalRequest.headers || {};
-    originalRequest.headers.Authorization = `Bearer ${data.access_token}`;
+        originalRequest.headers = originalRequest.headers || {};
+        originalRequest.headers.Authorization = `Bearer ${data.access_token}`;
 
         return api(originalRequest); // retry request
         
     // If token refresh fails, clear tokens and redirect to login
       } catch (err) {
     localStorage.removeItem("access_token");
-    localStorage.removeItem("refresh_token");
-
+    
         window.location.href = "/login"; // Redirect to login page on token refresh failure
     return Promise.reject(err);
       }
