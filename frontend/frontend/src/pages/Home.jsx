@@ -14,6 +14,7 @@ export const Home = () => {
   const [search, setSearch] = useState("");
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [idToDelete, setIdToDelete] = useState(null);
+
   const navigate = useNavigate();
 
 
@@ -45,6 +46,7 @@ export const Home = () => {
     if (!token) {
       navigate("/login");
     }
+
   }, []);
 
 

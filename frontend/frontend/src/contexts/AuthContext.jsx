@@ -50,9 +50,6 @@ export const AuthProvider = ({children})=>{
         navigate("/login");
     };
 
-
-
-
     useEffect(() => {
         // Check for token and user in localStorage on component mount
         const token = localStorage.getItem("access_token");

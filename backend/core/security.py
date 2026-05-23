@@ -34,7 +34,12 @@ def create_access_token(data: dict, expire_time_in_mins: int = 30) -> str:
 def create_refresh_token(data: dict, expire_time_in_days: int = 1) -> str:
     """Create a JWT refresh token with an expiration time."""
     to_encode = data.copy()
+
+    # ----------------------------------------------------
+    # ! TODO: Change the expiration time to days instead of minutes
     expire = datetime.now(timezone.utc) + timedelta(minutes=expire_time_in_days)
+    # ----------------------------------------------------
+
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
