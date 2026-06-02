@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7.2-alpine
+    container_name: fastapi-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./data/redis:/data
+    command: redis-server --appendonly yes
+    restart: always
+
+  redis-insight:
+    image: redis/redisinsight:latest
+    container_name: fastapi-redis-insight
+    ports:
+      - "5540:5540"
+    volumes:
+      - ./data/insight:/data
+    depends_on:
+      - redis
+    restart: always

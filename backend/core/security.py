@@ -43,10 +43,9 @@ def create_refresh_token(data: dict, expire_time_in_days: int = 1) -> str:
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
-
-# This function verifies a JWT access token and returns the decoded data if the token is valid. It takes a token as input and attempts to decode it using the secret key and algorithm specified in the application settings. If the token is valid, it returns the decoded data. If the token is invalid or has expired, it raises an HTTPException with a 401 status code and an appropriate error message.
-def decode_access_token(token: str) -> dict:
-    """Decode a JWT access token and return the decoded data."""
+# This function verifies a JWT token and returns the decoded data if the token is valid. It takes a token as input and attempts to decode it using the secret key and algorithm specified in the application settings. If the token is valid, it returns the decoded data. If the token is invalid or has expired, it raises an HTTPException with a 401 status code and an appropriate error message.
+def decode_jwt_token(token: str) -> dict:
+    """Decode a JWT token and return the decoded data."""
     try:
         payload = jwt.decode(
             token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]

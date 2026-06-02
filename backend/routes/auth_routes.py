@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 from app.dependency import get_db, get_current_user
-from models.session_model import Sessions
 from schemas.user_schema import UserRegister, UserResponse
 from services.auth_services import (
     create_user,
+    get_active_sessions,
     login_user,
     logout_user,
     refresh_access_token,
@@ -89,12 +89,11 @@ def login_user_api(
 def logout_user_api(
     response: Response,
     current_user: Annotated[UserResponse, Depends(get_current_user)],
-    db: Annotated[Session, Depends(get_db)],
     request: Request,
 ):
     try:
         logger.info(f"Logging out user: {current_user.email}")
-        result = logout_user(db, user_id=current_user.id, request=request)
+        result = logout_user(user_id=current_user.id, request=request)
         # Delete the refresh token cookie from the client's browser
         response.delete_cookie(key="refresh_token")
         return result
@@ -126,7 +125,7 @@ def refresh_access_token_api(
             raise HTTPException(status_code=401, detail="Refresh token is missing.")
 
         refreshed_token = refresh_access_token(
-            db, refresh_token=refresh_token, response=response, request=request
+            db, refresh_token=refresh_token, response=response
         )
         return refreshed_token
     except HTTPException as e:
@@ -169,12 +168,10 @@ def get_current_user_api(
 )
 def get_active_sessions_api(
     current_user: Annotated[UserResponse, Depends(get_current_user)],
-    db: Annotated[Session, Depends(get_db)],
 ):
     try:
         logger.info(f"Retrieving active sessions for user: {current_user.email}")
-        # Query the database for active sessions associated with the current user
-        sessions = db.query(Sessions).filter(Sessions.user_id == current_user.id).all()
+        sessions = get_active_sessions(current_user.id)
         return {"sessions": sessions}
     except HTTPException:
         raise
